@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel Pulsa/PPOB - Digiflazz</title>
+    <meta name="description" content="Admin Panel untuk order pulsa dan PPOB via Digiflazz">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">DigiAdmin</span>
+            </div>
+            <span class="demo-badge" id="demoBadge">DEMO MODE</span>
+        </div>
+        <div class="header-right">
+            <div class="balance-card" id="balanceCard">
+                <span class="balance-label">Saldo</span>
+                <span class="balance-amount" id="balanceAmount">Rp 0</span>
+            </div>
+            <button class="btn btn-icon" onclick="openSettingsModal()" title="Settings">
+                ⚙️
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Sidebar - Stats & History -->
+        <aside class="sidebar">
+            <!-- Stats Cards -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <span class="stat-icon">📊</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotal">0</span>
+                        <span class="stat-label">Total Transaksi</span>
+                    </div>
+                </div>
+                <div class="stat-card success">
+                    <span class="stat-icon">✅</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statSuccess">0</span>
+                        <span class="stat-label">Sukses</span>
+                    </div>
+                </div>
+                <div class="stat-card pending">
+                    <span class="stat-icon">⏳</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statPending">0</span>
+                        <span class="stat-label">Pending</span>
+                    </div>
+                </div>
+                <div class="stat-card failed">
+                    <span class="stat-icon">❌</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statFailed">0</span>
+                        <span class="stat-label">Gagal</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sync Status -->
+            <div class="sync-panel">
+                <div class="sync-header">
+                    <h3>🔄 Sinkronisasi Produk</h3>
+                </div>
+                <div class="sync-info">
+                    <div class="sync-stat">
+                        <span class="sync-label">Total Produk:</span>
+                        <span class="sync-value" id="productsCount">0</span>
+                    </div>
+                    <div class="sync-stat">
+                        <span class="sync-label">Terakhir Sync:</span>
+                        <span class="sync-value" id="lastSync">-</span>
+                    </div>
+                    <div class="sync-stat">
+                        <span class="sync-label">Auto Sync:</span>
+                        <span class="sync-value">Setiap 1 Jam</span>
+                    </div>
+                </div>
+                <button class="btn btn-sync" onclick="syncProducts()" id="syncBtn">
+                    <span class="sync-icon">🔄</span>
+                    <span>Sync Sekarang</span>
+                </button>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="history-panel">
+                <div class="history-header">
+                    <h3>📋 Riwayat Transaksi</h3>
+                    <button class="btn btn-sm" onclick="openHistoryModal()">Lihat Semua</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">Belum ada transaksi</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Products Area -->
+        <section class="products-section">
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label for="filterCategory">Kategori</label>
+                    <select id="filterCategory" onchange="onCategoryChange()">
+                        <option value="">Semua Kategori</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterBrand">Brand</label>
+                    <select id="filterBrand" onchange="onBrandChange()">
+                        <option value="">Semua Brand</option>
+                    </select>
+                </div>
+                <div class="filter-group search-group">
+                    <label for="filterSearch">Cari Produk</label>
+                    <input type="text" id="filterSearch" placeholder="Nama produk atau SKU..."
+                        oninput="debounceSearch()">
+                </div>
+                <button class="btn btn-clear" onclick="clearFilters()">
+                    🗑️ Reset
+                </button>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-container">
+                <div class="products-header">
+                    <h2>📦 Daftar Produk</h2>
+                    <span class="products-count" id="productsCountLabel">0 produk</span>
+                </div>
+                <div class="products-grid" id="productsGrid">
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <span>Memuat produk...</span>
+                    </div>
+                </div>
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Transaction Modal -->
+    <div class="modal" id="transactionModal">
+        <div class="modal-overlay" onclick="closeModal('transactionModal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📱 Buat Transaksi</h2>
+                <button class="modal-close" onclick="closeModal('transactionModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="product-preview" id="productPreview">
+                    <div class="preview-icon">📦</div>
+                    <div class="preview-info">
+                        <span class="preview-name" id="previewName">-</span>
+                        <span class="preview-price" id="previewPrice">Rp 0</span>
+                    </div>
+                </div>
+                <form id="transactionForm" onsubmit="submitTransaction(event)">
+                    <input type="hidden" id="selectedSku">
+                    <div class="form-group">
+                        <label for="customerNo">Nomor Tujuan</label>
+                        <input type="text" id="customerNo" placeholder="Contoh: 08123456789" required
+                            oninput="onCustomerNoInput()">
+                        <span class="form-hint" id="customerNoHint">
+                            Test: akhiri dengan 0 (sukses), 2 (tidak ditemukan), 5 (tidak support)
+                        </span>
+                    </div>
+
+                    <!-- Inquiry Result Section -->
+                    <div class="inquiry-result" id="inquiryResult" style="display: none;">
+                        <div class="inquiry-loading" id="inquiryLoading" style="display: none;">
+                            <div class="loading-spinner" style="width: 20px; height: 20px;"></div>
+                            <span>Mencari data pelanggan...</span>
+                        </div>
+                        <div class="inquiry-success" id="inquirySuccess" style="display: none;">
+                            <div class="inquiry-icon">✅</div>
+                            <div class="inquiry-info">
+                                <span class="inquiry-label">Pelanggan Ditemukan:</span>
+                                <span class="inquiry-name" id="inquiryName">-</span>
+                                <span class="inquiry-extra" id="inquiryExtra"></span>
+                            </div>
+                        </div>
+                        <div class="inquiry-error" id="inquiryError" style="display: none;">
+                            <div class="inquiry-icon">❌</div>
+                            <div class="inquiry-info">
+                                <span class="inquiry-message" id="inquiryMessage">-</span>
+                            </div>
+                            <label class="skip-validation-checkbox"
+                                style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
+                                <input type="checkbox" id="skipValidation" onchange="toggleSkipValidation()">
+                                <span style="font-size: 0.85rem; color: var(--text-secondary);">Skip validasi, lanjutkan
+                                    transaksi</span>
+                            </label>
+                        </div>
+                        <div class="inquiry-warning" id="inquiryWarning" style="display: none;">
+                            <div class="inquiry-icon">⚠️</div>
+                            <div class="inquiry-info">
+                                <span class="inquiry-message">Inquiry tidak didukung untuk produk ini</span>
+                                <span class="inquiry-note">Lanjutkan dengan hati-hati</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bill Confirmation for Pascabayar -->
+                    <div class="bill-confirmation" id="billConfirmation" style="display: none;">
+                        <div class="bill-header">💰 Detail Tagihan</div>
+                        <div class="bill-info">
+                            <div class="bill-row">
+                                <span>Nama Pelanggan:</span>
+                                <span id="billName">-</span>
+                            </div>
+                            <div class="bill-row">
+                                <span>Total Tagihan:</span>
+                                <span class="bill-amount" id="billAmount">Rp 0</span>
+                            </div>
+                            <div class="bill-row" id="billPeriodRow" style="display: none;">
+                                <span>Periode:</span>
+                                <span id="billPeriod">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confirmation Checkbox -->
+                    <div class="form-group confirm-group" id="confirmGroup" style="display: none;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="confirmCheckbox" onchange="onConfirmChange()">
+                            <span>Saya konfirmasi data di atas sudah benar</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('transactionModal')">Batal</button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+                            <span>Proses Transaksi</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="historyModal">
+        <div class="modal-overlay" onclick="closeModal('historyModal')"></div>
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2>📋 Riwayat Transaksi</h2>
+                <button class="modal-close" onclick="closeModal('historyModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="history-filters">
+                    <button class="filter-btn active" onclick="filterHistory('')" data-status="">Semua</button>
+                    <button class="filter-btn" onclick="filterHistory('Sukses')" data-status="Sukses">Sukses</button>
+                    <button class="filter-btn" onclick="filterHistory('Pending')" data-status="Pending">Pending</button>
+                    <button class="filter-btn" onclick="filterHistory('Gagal')" data-status="Gagal">Gagal</button>
+                </div>
+                <div class="history-table-container">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Produk</th>
+                                <th>Nomor</th>
+                                <th>Harga</th>
+                                <th>Status</th>
+                                <th>SN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td colspan="6" class="empty">Memuat data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-overlay" onclick="closeModal('settingsModal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Pengaturan</h2>
+                <button class="modal-close" onclick="closeModal('settingsModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="settingsForm" onsubmit="saveSettings(event)">
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="settingsDemoMode" checked>
+                            <span>Demo Mode</span>
+                        </label>
+                        <span class="form-hint">
+                            Jika diaktifkan, menggunakan data simulasi tanpa API real
+                        </span>
+                    </div>
+                    <div class="form-divider"></div>
+                    <div class="form-group">
+                        <label for="settingsUsername">Digiflazz Username</label>
+                        <input type="text" id="settingsUsername" placeholder="Username dari member.digiflazz.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="settingsApiKey">Digiflazz API Key</label>
+                        <input type="password" id="settingsApiKey" placeholder="API Key (kosongkan jika tidak berubah)">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('settingsModal')">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Result Modal -->
+    <div class="modal" id="resultModal">
+        <div class="modal-overlay" onclick="closeModal('resultModal')"></div>
+        <div class="modal-content modal-sm">
+            <div class="modal-body result-modal-body">
+                <div class="result-icon" id="resultIcon">✅</div>
+                <h2 class="result-title" id="resultTitle">Transaksi Berhasil</h2>
+                <p class="result-message" id="resultMessage">Transaksi telah berhasil diproses</p>
+                <div class="result-details" id="resultDetails"></div>
+                <button class="btn btn-primary" onclick="closeModal('resultModal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/script.js?v=2"></script>
+</body>
+
+</html>
