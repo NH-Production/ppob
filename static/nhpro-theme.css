@@ -1,0 +1,17 @@
+/* NHPro PPOB theme overlay — original upstream layout preserved */
+:root {
+  --bg-primary: #07111f;
+  --bg-secondary: #0b1b2c;
+  --accent-primary: #14b8a6;
+  --accent-secondary: #0ea5e9;
+  --accent-gradient: linear-gradient(135deg, #0ea5e9, #14b8a6);
+  --border-color: rgba(148, 190, 220, .13);
+  --border-light: rgba(148, 190, 220, .2);
+}
+body { background-image: radial-gradient(ellipse at 15% 0%, rgba(14,165,233,.12), transparent 42%), radial-gradient(ellipse at 90% 15%, rgba(20,184,166,.1), transparent 40%); }
+.logo-text { letter-spacing: .035em; }
+.logo-icon { background: var(--accent-gradient) !important; box-shadow: 0 8px 24px rgba(14,165,233,.25); }
+.btn-primary, .btn-success { background-image: var(--accent-gradient); border-color: transparent; }
+.stat-card, .balance-card, .card, .modal-content { border-color: var(--border-color); }
+:focus-visible { outline: 2px solid rgba(20,184,166,.7); outline-offset: 2px; }
+@media (max-width: 640px) { .header { gap: 10px; } .logo-text { font-size: .95rem; } }
