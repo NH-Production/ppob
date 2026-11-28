@@ -58,6 +58,8 @@ User=$SERVICE_USER
 Group=$SERVICE_USER
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$APP_DIR/.env
+Environment=HOST=127.0.0.1
+Environment=PORT=5000
 ExecStart=$APP_DIR/venv/bin/python app.py
 Restart=on-failure
 RestartSec=5
