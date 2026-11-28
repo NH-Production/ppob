@@ -3,6 +3,7 @@ Admin Panel Pulsa/PPOB - Digiflazz Integration
 Main Flask Application
 """
 import uuid
+import os
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -816,6 +817,6 @@ if __name__ == '__main__':
     
     # Run Flask app
     try:
-        app.run(debug=True, host='0.0.0.0', port=5000, use_reloader=False)
+        app.run(debug=False, host=os.getenv('HOST', '0.0.0.0'), port=int(os.getenv('PORT', '5000')), use_reloader=False)
     finally:
         scheduler.shutdown()
