@@ -1,268 +1,203 @@
-# 🛒 Admin Panel Pulsa/PPOB - Digiflazz
+# NHPro PPOB
+### Platform PPOB & Digital Payment NHProduction
 
-Admin panel untuk jual pulsa, paket data, dan layanan PPOB terintegrasi dengan [Digiflazz API](https://digiflazz.com).
+[![Flask](https://img.shields.io/badge/Flask-3.0-blue)](https://flask.palletsprojects.com/)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-yellow)](https://python.org)
+[![Digiflazz](https://img.shields.io/badge/API-Digiflazz-orange)](https://digiflazz.com)
 
-![Demo Mode](https://img.shields.io/badge/Demo-Mode-green) ![Flask](https://img.shields.io/badge/Flask-3.0-blue) ![Python](https://img.shields.io/badge/Python-3.8+-yellow)
+NHPro PPOB merupakan aplikasi pengelolaan produk dan transaksi PPOB berbasis Flask yang dikembangkan dari repository PPOB asli dan disesuaikan untuk brand NHProduction. Proyek ini mempertahankan integrasi Digiflazz serta database lokal SQLite.
 
----
+> **Status:** tahap pengembangan. Deployment installer tersedia sebagai source, tetapi belum diuji pada VPS produksi.
 
-## ✨ Fitur Utama
+## Fitur
 
-| Fitur | Deskripsi |
-|-------|-----------|
-| 📦 **Produk Lengkap** | Pulsa, Data, Games, PLN, E-Money, BPJS, PDAM, dll |
-| 🔍 **Inquiry** | Validasi data pelanggan sebelum transaksi |
-| 🔄 **Real-time Polling** | Update status transaksi otomatis setiap 5 detik |
-| 🔐 **Enkripsi API Key** | API Key dienkripsi dengan Fernet (AES-128) |
-| 💾 **Auto Backup** | Backup otomatis setiap hari saat app dijalankan |
-| 🧪 **Demo Mode** | Test tanpa API key asli |
-| ⚠️ **Status Produk** | Badge peringatan untuk produk yang sedang gangguan |
+- Katalog produk PPOB (pulsa, paket data, PLN, e-money, games, dan layanan lainnya sesuai ketersediaan provider).
+- Sinkronisasi katalog produk Digiflazz.
+- Inquiry/validasi pelanggan untuk alur yang didukung aplikasi.
+- Transaksi dan pemantauan status transaksi.
+- Riwayat transaksi dan statistik.
+- Pengaturan API Digiflazz.
+- Demo mode untuk pengujian.
+- Penyimpanan SQLite.
+- Enkripsi API key dengan Fernet.
+- Log sinkronisasi dan webhook.
+- Backup database.
+- Deployment Ubuntu/Debian dengan systemd.
+- Deployment Docker Compose.
 
----
+## Teknologi
 
-## 🚀 Instalasi
+- Python
+- Flask
+- Flask-SQLAlchemy
+- SQLite (default)
+- Digiflazz API
+- APScheduler
+- Cryptography / Fernet
 
-### Clone Repository
+## Quick Start (Local)
+
+### 1. Clone
 
 ```bash
-# Clone dari GitHub
-git clone https://github.com/AFZA-FAHMI/SIstem-penjualan-digital-menggunakan-API-digiflazz.git
-
-# Masuk ke folder
-cd SIstem-penjualan-digital-menggunakan-API-digiflazz
+git clone https://github.com/NH-Production/ppob.git
+cd ppob
 ```
 
-### Setup Environment
+### 2. Buat virtual environment
 
-```bash
-# Buat virtual environment
+**Windows PowerShell**
+```powershell
 python -m venv venv
-
-# Aktifkan venv
-# Windows PowerShell:
 .\venv\Scripts\Activate.ps1
-# Windows CMD:
+```
+
+**Windows CMD**
+```bat
+python -m venv venv
 venv\Scripts\activate.bat
-# Linux/Mac:
+```
+
+**Linux/macOS**
+```bash
+python3 -m venv venv
 source venv/bin/activate
+```
 
-# Install dependencies
+### 3. Install dependency & run
+
+```bash
 pip install -r requirements.txt
-```
-
-### Jalankan Aplikasi
-
-```bash
 python app.py
-# Buka browser: http://127.0.0.1:5000
 ```
 
-### Update ke Versi Terbaru (Pull)
+Buka `http://127.0.0.1:5000`.
 
-Jika ada update baru dari repository, jalankan:
+## Instalasi VPS Ubuntu/Debian
+
+Installer otomatis menyiapkan Python environment, dependency, environment file, user service, dan systemd service.
 
 ```bash
-git pull origin main
-pip install -r requirements.txt  # Jika ada dependency baru
+git clone https://github.com/NH-Production/ppob.git
+cd ppob
+sudo bash install.sh
 ```
 
----
-
-## 📁 Struktur File Python
-
-### 🔧 File Utama
-
-| File | Fungsi |
-|------|--------|
-| `app.py` | Server Flask utama & semua API endpoints |
-| `config.py` | Konfigurasi aplikasi (secret key, interval sync) |
-| `models.py` | Model database (Product, Transaction, SyncLog, Settings) |
-| `digiflazz.py` | Client untuk berkomunikasi dengan Digiflazz API |
-
-### 🛠️ File Utility
-
-| File | Fungsi |
-|------|--------|
-| `crypto_utils.py` | Enkripsi/dekripsi API Key dengan Fernet |
-| `backup.py` | Backup & restore database SQLite |
-| `manual_sync.py` | Sync produk manual via command line |
-
----
-## Pass di Google HP mu
-## 📜 Penjelasan Detail Setiap File
-
-### 1️⃣ `app.py` - Server Utama
-
-**Fungsi utama:** Menjalankan Flask server dan handle semua HTTP requests.
-
-#### API Endpoints:
-
-| Endpoint | Method | Fungsi |
-|----------|--------|--------|
-| `/` | GET | Render halaman utama |
-| `/api/products` | GET | Ambil daftar produk dengan filter & paginasi |
-| `/api/products/categories` | GET | Ambil daftar kategori produk |
-| `/api/products/brands` | GET | Ambil daftar brand berdasarkan kategori |
-| `/api/products/sync` | POST | Sinkronisasi produk dari Digiflazz |
-| `/api/sync/status` | GET | Status sync terakhir + jumlah produk |
-| `/api/transactions` | GET | Riwayat transaksi |
-| `/api/transactions` | POST | Buat transaksi baru |
-| `/api/transactions/stats` | GET | Statistik transaksi (total, sukses, pending, gagal) |
-| `/api/transactions/check-pending` | POST | Cek status transaksi pending |
-| `/api/balance` | GET | Cek saldo Digiflazz |
-| `/api/settings` | GET/POST | Ambil/Simpan pengaturan |
-| `/api/inquiry` | POST | Validasi data pelanggan sebelum transaksi |
-
----
-
-### 2️⃣ `models.py` - Database Models
-
-| Model | Fungsi | Fields Penting |
-|-------|--------|----------------|
-| `Product` | Menyimpan daftar produk | `buyer_sku_code`, `product_name`, `price`, `seller_product_status` |
-| `Transaction` | Riwayat transaksi | `ref_id`, `status`, `customer_no`, `sn` |
-| `SyncLog` | Log sinkronisasi | `status`, `products_count`, `created_at` |
-| `Settings` | Pengaturan aplikasi | `key`, `value` |
-
----
-
-### 3️⃣ `digiflazz.py` - API Client
-
-| Method | Fungsi | Endpoint |
-|--------|--------|----------|
-| `get_balance()` | Cek saldo | `/v1/cek-saldo` |
-| `get_price_list()` | Daftar harga | `/v1/price-list` |
-| `topup()` | Transaksi prepaid | `/v1/transaction` |
-| `inquiry_pln()` | Cek data PLN | `/v1/inquiry-pln` |
-| `inquiry_pasca()` | Inquiry pascabayar | `/v1/transaction` |
-| `pay_pasca()` | Bayar pascabayar | `/v1/transaction` |
-| `check_status()` | Cek status transaksi | `/v1/transaction` |
-
----
-
-### 4️⃣ `config.py` - Konfigurasi
-
-```python
-SECRET_KEY = '...'           # Untuk enkripsi
-SQLALCHEMY_DATABASE_URI = 'sqlite:///digiflazz.db'
-AUTO_SYNC_INTERVAL = 3600    # Sync setiap 1 jam
-```
-
----
-
-### 5️⃣ `crypto_utils.py` - Enkripsi
-
-| Fungsi | Deskripsi |
-|--------|-----------|
-| `encrypt_api_key()` | Enkripsi API key dengan Fernet |
-| `decrypt_api_key()` | Dekripsi API key |
-
----
-
-### 6️⃣ `backup.py` - Backup & Restore
+Service:
 
 ```bash
-python backup.py backup              # Backup sekarang
-python backup.py list                # Lihat daftar backup
-python backup.py restore             # Restore backup terbaru
-python backup.py restore 20241219    # Restore tanggal tertentu
-python backup.py clean               # Hapus backup lama
+sudo systemctl status nhpro-ppob
+sudo systemctl restart nhpro-ppob
+sudo journalctl -u nhpro-ppob -f
 ```
 
----
+Aplikasi di VPS di-bind ke `127.0.0.1:5000`. Gunakan Nginx/Apache reverse proxy dan HTTPS sebelum akses dari internet. Konfigurasi reverse proxy belum otomatis dipasang oleh installer.
 
-### 7️⃣ `manual_sync.py` - Manual Sync
+Panduan lebih lengkap: [README_INSTALL.md](README_INSTALL.md).
+
+## Docker
+
+1. Buat file environment dari contoh:
+   ```bash
+   cp .env.example .env
+   ```
+2. Edit `.env` (set `SECRET_KEY` yang kuat dan konfigurasi provider sesuai kebutuhan).
+3. Build dan jalankan:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Lihat log:
+   ```bash
+   docker compose logs -f nhpro-ppob
+   ```
+
+Data dan backup disimpan pada Docker volumes. Port aplikasi dipetakan ke localhost `5000`.
+
+## Update VPS
 
 ```bash
-# Jika sync dari web terkena RC 83 (rate limit):
-python manual_sync.py
+sudo bash update.sh
 ```
 
----
+Script update melakukan backup terlebih dahulu, kemudian menarik perubahan Git (fast-forward), menginstal dependency, dan me-restart service. Pastikan backup tersedia sebelum update; script belum menyediakan rollback source otomatis.
 
-## ⚙️ Konfigurasi API Digiflazz
+## Backup & Health Check
 
-1. Daftar di https://member.digiflazz.com
-2. Deposit minimal Rp 100.000
-3. Ambil **Username** dan **API Key** dari menu API
-4. **Whitelist IP** komputer/server kamu
-5. Masukkan ke aplikasi via ⚙️ **Settings**
+Backup database:
 
----
-
-## 📊 Response Code (RC) Digiflazz
-
-| RC | Arti | Aksi |
-|----|------|------|
-| `00` | ✅ Sukses | Transaksi berhasil |
-| `03` | ⏳ Pending | Tunggu update |
-| `01`, `02` | ❌ Gagal | Cek nomor/produk |
-| `14` | ⚠️ Duplikat | ref_id sudah dipakai |
-| `39`, `44` | 💰 Saldo kurang | Deposit dulu |
-| `41` | 🔑 Signature salah | Cek API Key |
-| `55` | 🚫 Produk gangguan | Coba produk lain |
-| `83` | ⏱️ Rate limit | Tunggu beberapa menit |
-
----
-
-## 🔄 Sistem Polling
-
-Status transaksi di-update via polling setiap **5 detik**.
-
-```
-Transaksi → Pending → Auto-check → Sukses/Gagal
+```bash
+sudo bash scripts/backup.sh
 ```
 
+Health check:
+
+```bash
+bash scripts/healthcheck.sh
+```
+
+## Uninstall
+
+```bash
+sudo bash uninstall.sh
+```
+
+Uninstaller meminta konfirmasi ketik `REMOVE`. Tinjau script terlebih dahulu dan simpan backup terpisah sebelum uninstall.
+
+## Konfigurasi Digiflazz
+
+1. Siapkan akun dan akses API Digiflazz.
+2. Masukkan username/API key melalui pengaturan aplikasi sesuai fitur yang tersedia.
+3. Gunakan Demo Mode untuk uji coba awal.
+4. Nonaktifkan Demo Mode hanya saat konfigurasi kredensial dan IP provider sudah benar.
+
+**Jangan commit file `.env`, API key, database, atau data transaksi ke GitHub.**
+
+## Struktur Repository
+
+```text
+.
+├── app.py
+├── config.py
+├── models.py
+├── digiflazz.py
+├── crypto_utils.py
+├── backup.py
+├── manual_sync.py
+├── install.sh
+├── update.sh
+├── uninstall.sh
+├── Dockerfile
+├── docker-compose.yml
+├── README.md
+├── README_INSTALL.md
+├── scripts/
+│   ├── backup.sh
+│   └── healthcheck.sh
+├── templates/
+└── static/
+```
+
+## Roadmap NHPro PPOB
+
+- [x] Penyesuaian branding repository NHProduction
+- [x] Source installer VPS (systemd)
+- [x] Docker deployment scaffold
+- [x] Script backup dan health-check
+- [ ] Uji instalasi end-to-end di VPS
+- [ ] Wizard setup web
+- [ ] Penyempurnaan dashboard dan navigasi
+- [ ] Pengaturan harga jual/markup
+- [ ] Member/reseller dan wallet
+- [ ] Deposit, komisi, serta laporan
+- [ ] Audit dan hardening keamanan produksi
+
+## Kontribusi & Pengembangan
+
+Repository ini merupakan proyek pengembangan NHProduction. Perubahan sebaiknya dilakukan bertahap, diuji, dan tidak menghapus fitur dasar aplikasi yang sudah ada tanpa evaluasi.
+
+## Lisensi
+
+Periksa lisensi dan ketentuan repository upstream sebelum mendistribusikan atau menjual hasil turunan. Dokumentasi ini tidak menyatakan kepemilikan atas source upstream.
+
 ---
-
-## ⚠️ Status Produk
-
-| Status | Badge | Bisa Dibeli? |
-|--------|-------|--------------|
-| Normal | - | ✅ Ya |
-| Gangguan | ⚠️ Kuning | ✅ Ya (dengan peringatan) |
-
----
-
-## 🧪 Demo Mode
-
-| Digit Terakhir | Transaksi | Inquiry |
-|----------------|-----------|---------|
-| **0** | ✅ Sukses | ✅ Sukses |
-| **2** | ❌ Gagal | ❌ Tidak ditemukan |
-| **3** | ⏳ Pending | ✅ Sukses |
-
----
-
-## 🔐 Keamanan
-
-- ✅ API Key dienkripsi (Fernet AES-128)
-- ✅ Auto backup harian
-- ✅ Database lokal
-- ✅ Signature MD5 untuk setiap request
-
----
-
-## ❓ FAQ
-
-**Q: Perlu MySQL?**
-A: Tidak. SQLite cukup.
-
-**Q: Transaksi error 400?**
-A: Cek RC code. Biasanya signature salah (RC 41) atau saldo kurang (RC 39).
-
-**Q: Games tidak bisa inquiry?**
-A: Normal. Digiflazz tidak support inquiry untuk produk prepaid.
-
-**Q: Produk 0 setelah sync?**
-A: Mungkin terkena rate limit (RC 83). Tunggu dan coba lagi.
-
----
-
-## 📄 License
-
-MIT License - Bebas digunakan dan dimodifikasi.
-
----
-
-**Dibuat oleh Akhmad Fahmi Zaenal Abidin dengan Flask + Digiflazz API**
+**NHProduction — NHPro PPOB**
