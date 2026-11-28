@@ -36,7 +36,7 @@
 
 
     <!-- NHPro Dashboard Overview -->
-    <section class="nhpro-overview" aria-label="Ringkasan NHPro PPOB">
+    <section class="nhpro-overview" id="nhpro-overview" aria-label="Ringkasan NHPro PPOB">
         <div class="nhpro-overview-copy">
             <span class="nhpro-eyebrow">NH PRODUCTION · DIGITAL SERVICES</span>
             <h1>Dashboard <span>NHPro PPOB</span></h1>
@@ -52,9 +52,19 @@
     <!-- Main Content -->
     <main class="main-content">
         <!-- Sidebar - Stats & History -->
-        <aside class="sidebar">
+        <aside class="sidebar">\n            <!-- NHPro Admin Navigation -->
+            <nav class="nhpro-admin-nav" aria-label="Navigasi admin">
+                <span class="nhpro-nav-title">MENU UTAMA</span>
+                <a class="nhpro-nav-link active" href="#nhpro-overview"><span>⌂</span> Dashboard</a>
+                <a class="nhpro-nav-link" href="#products"><span>▦</span> Produk PPOB</a>
+                <a class="nhpro-nav-link" href="#transaction-stats"><span>⇄</span> Transaksi</a>
+                <a class="nhpro-nav-link" href="#transaction-history"><span>◷</span> Riwayat</a>
+                <a class="nhpro-nav-link" href="#sync-products"><span>⟳</span> Sinkronisasi</a>
+                <button class="nhpro-nav-link nhpro-nav-button" type="button" onclick="openSettingsModal()"><span>⚙</span> Pengaturan</button>
+            </nav>
+
             <!-- Stats Cards -->
-            <div class="stats-container">
+            <div class="stats-container" id="transaction-stats">
                 <div class="stat-card">
                     <span class="stat-icon">📊</span>
                     <div class="stat-info">
@@ -86,7 +96,7 @@
             </div>
 
             <!-- Sync Status -->
-            <div class="sync-panel">
+            <div class="sync-panel" id="sync-products">
                 <div class="sync-header">
                     <h3>🔄 Sinkronisasi Produk</h3>
                 </div>
@@ -111,7 +121,7 @@
             </div>
 
             <!-- Recent Transactions -->
-            <div class="history-panel">
+            <div class="history-panel" id="transaction-history">
                 <div class="history-header">
                     <h3>📋 Riwayat Transaksi</h3>
                     <button class="btn btn-sm" onclick="openHistoryModal()">Lihat Semua</button>
@@ -123,7 +133,7 @@
         </aside>
 
         <!-- Products Area -->
-        <section class="products-section">
+        <section class="products-section" id="products">
             <!-- Filter Bar -->
             <div class="filter-bar">
                 <div class="filter-group">
