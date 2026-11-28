@@ -12,12 +12,17 @@ if ! command -v apt-get >/dev/null; then echo "Installer ini mendukung Ubuntu/De
 
 echo "== NHPro PPOB Installer =="
 apt-get update
-apt-get install -y git python3 python3-venv python3-pip build-essential
+apt-get install -y git rsync python3 python3-venv python3-pip build-essential
 
 if ! id "$SERVICE_USER" >/dev/null 2>&1; then useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$SERVICE_USER"; fi
 mkdir -p "$APP_DIR" "$APP_DIR/data" "$APP_DIR/backups"
 if [[ ! -d "$APP_DIR/.git" ]]; then
-  git clone "$REPO_URL" "$APP_DIR"
+  TMP_CLONE="$(mktemp -d)"
+  trap 'rm -rf "$TMP_CLONE"' EXIT
+  git clone "$REPO_URL" "$TMP_CLONE/source"
+  rsync -a --exclude data/ --exclude backups/ --exclude venv/ "$TMP_CLONE/source/" "$APP_DIR/"
+  rm -rf "$TMP_CLONE"
+  trap - EXIT
 else
   echo "Repository sudah ada di $APP_DIR, tidak menimpa source."
 fi
@@ -53,7 +58,7 @@ User=$SERVICE_USER
 Group=$SERVICE_USER
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$APP_DIR/.env
-ExecStart=$APP_DIR/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:5000 --timeout 120 app:app
+ExecStart=$APP_DIR/venv/bin/python app.py
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
